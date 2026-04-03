@@ -1,0 +1,133 @@
+# ============================================================
+# AI Music-to-YouTube Pipeline Configuration
+# Target Channel: @The-Lo-Fi-Boy-1
+# ============================================================
+
+# --- Suno Music Generation ---
+suno:
+  api_key: "${SUNO_API_KEY}"
+  # Use api.sunoapi.com with keys from sunoapi.com; use api.sunoapi.org for sunoapi.org keys.
+  base_url: "https://api.sunoapi.com/api/v1"
+  # sunoapi.org /generate uses model (e.g. V4_5). sunoapi.com /suno/create requires mv:
+  model: "V4_5"
+  instrumental: false
+  mv: "sonic-v5"
+  poll_interval_seconds: 5
+  max_poll_attempts: 120
+  concurrency: 3
+
+songs:
+  genres:
+    - name: lofi
+      count: 15
+      style_prompt: "lo-fi hip hop, chill beats, jazzy piano, vinyl crackle, mellow drums"
+      mood: "relaxing study vibes"
+      image_prompts:
+        - "cozy anime room at night, warm lighting, rain on window, lo-fi aesthetic, 16:9"
+        - "rainy city street seen through a cafe window, warm tones, anime style, 16:9"
+        - "rooftop at sunset with string lights, cozy blankets, lo-fi mood, 16:9"
+
+    - name: ambient
+      count: 10
+      style_prompt: "ambient soundscape, ethereal pads, nature sounds, slow evolving textures"
+      mood: "deep relaxation and sleep"
+      image_prompts:
+        - "vast cosmic nebula, deep space, ethereal purple and blue atmosphere, 16:9"
+        - "misty forest at dawn, soft light filtering through trees, dreamlike, 16:9"
+        - "underwater scene with bioluminescent jellyfish, dark ocean, serene, 16:9"
+
+    - name: edm
+      count: 10
+      style_prompt: "melodic EDM, progressive house, uplifting synths, euphoric drops"
+      mood: "energetic and uplifting"
+      image_prompts:
+        - "neon cyberpunk cityscape at night, vibrant pink and blue lights, futuristic, 16:9"
+        - "abstract geometric light trails, laser show, dark background, electric colors, 16:9"
+        - "futuristic DJ booth with holographic displays, concert crowd silhouette, 16:9"
+
+    - name: chillpop
+      count: 15
+      style_prompt: "chill pop, acoustic guitar, soft vocals, dreamy reverb, warm production"
+      mood: "feel-good and mellow"
+      image_prompts:
+        - "golden hour beach scene, soft waves, pastel sky, dreamy watercolor style, 16:9"
+        - "flower field at sunset, warm tones, impressionist painting style, 16:9"
+        - "cozy bedroom with fairy lights and plants, soft afternoon light, 16:9"
+
+# --- Image Generation ---
+image_generation:
+  backend: "vertex_ai"
+  # Set backend to "placeholder" for FFmpeg solid-color PNGs (no API keys; good for pipeline tests).
+
+  placeholder:
+    width: 1920
+    height: 1080
+    images_per_song: 3
+
+  vertex_ai:
+    project_id: "${GCP_PROJECT_ID}"
+    location: "us-central1"
+    model: "imagen-4.0-generate-001"
+    aspect_ratio: "16:9"
+    images_per_song: 3
+    safety_filter_level: "block_few"
+
+  local_sd:
+    model_id: "stabilityai/stable-diffusion-xl-base-1.0"
+    width: 1920
+    height: 1080
+    num_inference_steps: 30
+    guidance_scale: 7.5
+    images_per_song: 3
+
+# --- Video Compositing (FFmpeg) ---
+video:
+  resolution: "1920x1080"
+  fps: 30
+  video_codec: "libx264"
+  video_profile: "high"
+  video_bitrate: "8M"
+  pixel_format: "yuv420p"
+  audio_codec: "aac"
+  audio_bitrate: "384k"
+  audio_sample_rate: 48000
+  ken_burns:
+    enabled: true
+    zoom_range: [1.0, 1.15]
+    pan_speed: 0.02
+    duration_per_image_seconds: 30
+  crossfade_seconds: 3
+
+# --- Block Assembly ---
+blocks:
+  target_duration_minutes: 120
+  crossfade_between_songs_seconds: 2
+  genre_grouping: true
+  chapter_markers: true
+
+# --- YouTube Upload ---
+youtube:
+  channel_handle: "@The-Lo-Fi-Boy-1"
+  credentials_file: "credentials/client_secrets.json"
+  token_file: "credentials/youtube_token.json"
+  category_id: "10"
+  default_language: "en"
+  privacy_status: "unlisted"
+  ai_disclosure: true
+  made_for_kids: false
+  tags:
+    - "ai music"
+    - "lo-fi beats"
+    - "chill music"
+    - "study music"
+    - "ambient"
+    - "relaxing music"
+    - "2 hour mix"
+    - "The Lo-Fi Boy"
+
+# --- Output Paths ---
+output:
+  audio_dir: "output/audio"
+  images_dir: "output/images"
+  videos_dir: "output/videos"
+  manifest_file: "output/manifest.json"

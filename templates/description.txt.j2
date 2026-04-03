@@ -1,0 +1,21 @@
+{{ block_title }}
+{{ channel_handle }}
+
+{{ mood_description }}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎵 Tracklist:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+{% for track in tracks %}
+{{ track.timestamp }} — {{ track.title }}
+{% endfor %}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎧 Perfect for: studying, working, relaxing, sleeping, reading, coding
+
+👋 Subscribe to {{ channel_handle }} for more chill mixes every week!
+
+📌 AI Disclosure: Music and visuals in this video were created with AI assistance.
+
+#lofi #chillbeats #studymusic #ambient #relaxing #{{ genre }} #aimusic
